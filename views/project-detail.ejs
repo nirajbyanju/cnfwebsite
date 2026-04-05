@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html class="no-js">
+  <head>
+    <%- include('partials/head') %>
+  </head>
+
+  <body id="body">
+    <!-- Preloader -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="preloader-close">x</div>
+      <div class="animation-preloader">
+        <div class="txt-loading">
+          <span> Changunarayan </span> <span> Foundation </span>
+        </div>
+      </div>
+    </div>
+
+    <%- include('partials/header') %>
+
+    <!-- Content -->
+    <main role="main">
+      <!-- <div id="newsDetailContainer"></div> -->
+      <div id="projectDetailContainer"></div>
+
+
+      <%- include('partials/footer') %> <%- include('partials/scripts') %>
+    </main>
+  </body>
+</html>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const projectId = urlParams.get("id");
+    
+    const currentLanguage = localStorage.getItem("preferredLanguage") || "en";
+    
+    function decodeHtml(html) {
+      const txt = document.createElement("textarea");
+      txt.innerHTML = html;
+      return txt.value;
+    }
+
+    function getProjectLabels() {
+      switch (currentLanguage) {
+        case "np":
+          return {
+            projectDetail: "परियोजना विवरण",
+            projectTitle: "परियोजना शीर्षक:",
+            projectDuration: "परियोजना अवधि:",
+            leadOrganization: "नेतृत्व संस्था:",
+            fundingPartner: "कोष सहयोगी:",
+            breadCrum: 'व्यापक सामग्री अन्तरक्रियात्मक समाधानहरूको पूर्ण पुनर्स्थापना। <br /> नवीन दृष्टिकोणहरूलाई गतिशील रूपमा अगाडि बढाउँदै।',
+            month: "महिना",
+            months: "महिनाहरू",
+            backToProjects: "परियोजनाहरूमा फर्कनुहोस्",
+            home: "गृहपृष्ठ",
+            projects: "परियोजनाहरू",
+          };
+        case "nl":
+          return {
+            projectDetail: "Projectdetails",
+            projectTitle: "Project Titel:",
+            projectDuration: "Project Duur:",
+            leadOrganization: "Leidende Organisatie:",
+            fundingPartner: "Financieringspartner:",
+            breadCrum: "Volledige restauratie van interactieve inhoudsoplossingen. <br/> Dynamisch innovatieve benaderingen bevorderen.",
+            month: "maand",
+            months: "maanden",
+            backToProjects: "Terug naar Projecten",
+            home: "Startpagina",
+            projects: "Projecten",
+          };
+        default:
+          return {
+            projectDetail: "Project Details",
+            projectTitle: "Project Title:",
+            projectDuration: "Project Duration:",
+            leadOrganization: "Lead Organization:",
+            fundingPartner: "Funding Partner:",
+            breadCrum: 'Comprehensive restoration of interactive content solutions.<br/> Advancing innovative approaches dynamically.',
+            month: "month",
+            months: "months",
+            backToProjects: "Back to Projects",
+            home: "Home",
+            projects: "Projects",
+          };
+      }
+    }
+    
+    function formatDate(date) {
+      return new Date(date).getFullYear();
+    }
+    
+    function calculateMonths(start, end, labels) {
+      if (!start || !end) return "N/A";
+    
+      const s = new Date(start);
+      const e = new Date(end);
+    
+      let months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
+      if (e.getDate() < s.getDate()) months--;
+    
+      const total = Math.max(1, months + 1);
+      return total === 1 ? `1 ${labels.month}` : `${total} ${labels.months}`;
+    }
+    
+    async function displayProjectDetails(project) {
+      if (!project) return;
+    
+      const labels = getProjectLabels();
+    
+      let content = "";
+      let title = "";
+    
+      switch (currentLanguage) {
+        case "np":
+          content = project.Contents || "<p>कुनै विवरण छैन</p>";
+          title = project.Duration || "No Title";
+          break;
+        case "nl":
+          content = project.Contents2 || "<p>Geen inhoud</p>";
+          title = project.Uri || "No Title";
+          break;
+        default:
+          content = project.LongTitle || "<p>No content</p>";
+          title = project.ShortTitle || "No Title";
+      }
+    
+      const decodedContent = decodeHtml(content);
+    
+      let imageUrl = "/social/changunarayan/site/assets/images/bg-img/breadcrumb.jpg";
+    
+      try {
+        const res = await fetch(`/admin/pagecontentimage/${project.ID}`);
+        const imgData = await res.json();
+    
+        if (imgData && imgData.length > 0) {
+          const path = imgData[0].ImageUrl;
+          imageUrl = path.startsWith("/social") ? path : "/social" + path;
+        }
+      } catch (e) {
+        console.error("Image load error:", e);
+      }
+    
+      const container = document.getElementById("projectDetailContainer");
+    
+      container.innerHTML = `
+      <section class="breadcrumb-section">
+        <div class="bg bg-image" style="background-image: url(/social/changunarayan/site/assets/images/bg-img/breadcrumb.jpg)"></div>
+        <div class="container">
+          <div class="title-outer">
+            <div class="page-title">
+              <h2>${title}</h2>
+              <ul class="page-breadcrumb">
+                <li><a href="/">${labels.home}</a></li>
+                <li><a href="project">${labels.projects}</a></li>
+                <li>${title}</li>
+              </ul>
+            </div>
+            <div class="text">
+                <div class="icon"><i class="icon-arrow-up-right"></i></div>
+                <p>${labels.breadCrum}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    
+      <section class="project-details space bg-white">
+        <div class="container">
+          <div class="row gy-30">
+            
+            <div class="col-xl-4 col-lg-4">
+              <div class="project-sidebar">
+                <div class="sidebar-widget">
+                    <div class="widget-box project-details-box">
+                        <h4 class="title">${labels.projectDetail}</h4>
+                        <div class="content">
+                            <ul>
+                                <li><strong>${labels.projectTitle}</strong> ${title}</li>
+                                <li><strong>${labels.projectDuration}</strong>  ${formatDate(project.StartDate)} - ${formatDate(project.EndDate)}(${calculateMonths(project.StartDate, project.EndDate, labels)})</li>
+                                <li><strong>${labels.leadOrganization}</strong> Changunarayan Foundation (CNF)</li>
+                                <li><strong>${labels.fundingPartner}</strong> ${project.ApprovedBy || 'N/A'}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
+    
+            <div class="col-xl-8 col-lg-8">
+              <div class="project-details__content">
+                <div class="details-image br-10 overflow-hidden mb-30">
+                  <img src="${imageUrl}" alt="${title}">
+                </div>
+                <p class="mb-15">${decodedContent}</p>
+              </div>
+    
+              <a href="projects" class="theme-btn bg-dark ml-32">
+                <i class="fa-regular fa-arrow-left-long"></i>
+                <span class="link-effect">
+                    <span class="effect-1">${labels.backToProjects}</span>
+                    <span class="effect-1">${labels.backToProjects}</span>
+                </span>
+                </a>
+            </div>
+    
+          </div>
+        </div>
+      </section>
+      `;
+    }
+    
+    async function loadProjectDetails() {
+      if (!projectId) {
+        document.getElementById("projectDetailContainer").innerHTML = "<p>Invalid project ID</p>";
+        return;
+      }
+    
+      try {
+        const res = await fetch(`/admin/pagecontents/${projectId}`);
+        const data = await res.json();
+    
+        if (!data || data.length === 0) {
+          document.getElementById("projectDetailContainer").innerHTML = "<p>No project found</p>";
+          return;
+        }
+    
+        displayProjectDetails(data[0]);
+      } catch (err) {
+        console.error(err);
+        document.getElementById("projectDetailContainer").innerHTML = "<p>Error loading project</p>";
+      }
+    }
+    
+    document.addEventListener("DOMContentLoaded", loadProjectDetails);
+    </script>

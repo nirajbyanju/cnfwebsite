@@ -1,0 +1,327 @@
+:root {
+    --primary-color: #00b4d8;
+    --sidebar-bg: #0077b6;
+    /* Swapped to darker theme color */
+    --active-bg: #00b4d8;
+    /* Swapped to brighter theme color */
+    --sidebar-text: #ffffff;
+    --sidebar-muted: rgba(255, 255, 255, 0.8);
+    --text-dark: #2d3436;
+    --text-muted: #94a3b8;
+    --sidebar-width: 245px;
+    --sidebar-mini-width: 70px;
+    --header-height: 70px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #fafafa;
+    color: var(--text-dark);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* Sidebar Styling Area */
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: var(--sidebar-bg);
+    border-right: none;
+    padding: 24px 16px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1050;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar.collapsed {
+    width: var(--sidebar-mini-width);
+    padding: 24px 12px;
+}
+
+/* Floating Sidebar Toggle Button - User Preferred Small Size Area */
+.sidebar-toggle-floating {
+    position: fixed;
+    left: calc(var(--sidebar-width) - 15px);
+    /* Perfectly on the line */
+    top: 32px;
+    z-index: 1060;
+    background: #fff;
+    border: 1px solid #eee;
+    width: 30px;
+    /* Reduced from 36px area */
+    height: 30px;
+    /* Reduced from 36px area */
+    border-radius: 8px;
+    /* More compact area */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    color: var(--text-dark);
+    transition: var(--transition);
+}
+
+.sidebar.collapsed~.sidebar-toggle-floating {
+    left: calc(var(--sidebar-mini-width) - 15px);
+}
+
+.sidebar-toggle-floating svg {
+    width: 14px;
+    /* Scaled down icon area */
+    height: 14px;
+}
+
+.sidebar-toggle-floating:hover {
+    color: var(--primary-color);
+    background: #fdfdfd;
+}
+
+/* Brand Area Area Area Area */
+.brand {
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    margin-bottom: 32px;
+    text-decoration: none;
+    height: 42px;
+    min-height: 42px;
+}
+
+.brand-logo-img {
+    object-fit: cover;
+    min-width: 36px;
+    width: 36px;
+    height: 36px;
+    margin-right: 14px;
+    transition: margin 0.3s;
+}
+
+.sidebar.collapsed .brand-logo-img {
+    margin-right: 0;
+    margin-left: 10px;
+}
+
+.brand-text-container {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    transition: opacity 0.2s, transform 0.3s;
+    white-space: nowrap;
+}
+
+.sidebar.collapsed .brand-text-container {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--sidebar-text);
+}
+
+.brand-name .in {
+    color: var(--sidebar-text);
+}
+
+.brand-name .app {
+    color: rgba(255, 255, 255, 0.85);
+    /* Slightly transparent to separate Aster-CMS visually */
+}
+
+.brand-sub {
+    font-size: 10px;
+    /* Scaled up slightly for better rendering on colored bg */
+    color: var(--sidebar-muted);
+    font-weight: 400;
+}
+
+/* Nav Items Label Area */
+.nav-section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sidebar-muted);
+    margin: 24px 0 12px 14px;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+}
+
+.sidebar.collapsed .nav-section-title {
+    opacity: 0;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--sidebar-text);
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 44px;
+}
+
+.nav-item svg {
+    min-width: 20px;
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+    margin-right: 14px;
+    transition: margin 0.3s;
+}
+
+.sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: 10px 0;
+    width: 50px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.sidebar.collapsed .nav-item svg {
+    margin-right: 0;
+}
+
+.sidebar.collapsed .nav-item-text {
+    opacity: 0;
+    display: none;
+}
+
+.nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--sidebar-text);
+}
+
+.nav-item.active {
+    background-color: var(--active-bg);
+    color: var(--sidebar-text);
+    font-weight: 500;
+}
+
+/* Main Workspace Wrapper Area Area */
+.main-wrapper {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    transition: var(--transition);
+}
+
+.main-wrapper.full-width {
+    margin-left: var(--sidebar-mini-width);
+}
+
+/* Top Bar Styling Area Area */
+.top-navbar {
+    height: var(--header-height);
+    background: #fff;
+    border-bottom: 1px solid #f1f1f1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+}
+
+.admin-avatar-img {
+    width: 35px;
+    height: 35px;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.admin-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.admin-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+.admin-role {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.content-area-p0-area {
+    padding: 24px;
+}
+
+/* Compact DataTables Overrides */
+.dataTables_wrapper .dataTables_length select {
+    padding: 0.25rem 2rem 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    border-radius: 6px;
+    min-height: 28px;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: 6px;
+    min-height: 28px;
+}
+
+.dataTables_wrapper .dataTables_info {
+    font-size: 0.8125rem;
+    color: #6c757d;
+}
+
+.dataTables_wrapper .page-link {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.table.datatable th,
+.table.datatable td {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+}
+
+@media (max-width: 992px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+        width: var(--sidebar-width) !important;
+    }
+
+    .sidebar-toggle-floating {
+        left: 16px !important;
+    }
+
+    .main-wrapper,
+    .main-wrapper.full-width {
+        margin-left: 0;
+        width: 100%;
+    }
+}

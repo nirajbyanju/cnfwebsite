@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html class="no-js">
+
+<head>
+  <%- include('partials/head') %>
+</head>
+
+<body id="body">
+  <!-- Preloader -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="preloader-close">x</div>
+    <div class="animation-preloader">
+      <div class="txt-loading">
+        <span> Changunarayan </span> <span> Foundation </span>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/header') %>
+
+    <!-- Content -->
+    <main role="main">
+      <div id="contentContainer"></div>
+      <div id="newsContainer"></div>
+
+      <%- include('partials/footer') %> <%- include('partials/scripts') %>
+    </main>
+</body>
+
+</html>
+<script>
+  const pageSectionId = 10270;
+  const currentLang = localStorage.getItem('preferredLanguage') || 'en';
+
+  function cleanHtml(html) {
+    if (!html) return "";
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value.replace(/\s*data-(?:start|end)="[^"]*"/gi, "");
+  }
+
+  async function loadNewsContent() {
+    try {
+      // const url = `/admin/pagecontentsByPageSectionType?PageSectionType=${pageType}&PageSectionID=${pageSectionId}`;
+      const response = await fetch("/admin/pagecontents/" + pageSectionId);
+      // const response = await fetch(url);
+      const data = await response.json();
+
+      if (!data || data.length === 0) {
+        document.getElementById("contentContainer").innerHTML =
+          "<p>No news content found.</p>";
+        return;
+      }
+
+      const page = data[0];
+      if (page) {
+        let rawContent = '';
+        switch (currentLang) {
+          case 'np': rawContent = page.Contents || ''; break;
+          case 'nl': rawContent = page.Contents2 || ''; break;
+          default: rawContent = page.LongTitle || ''; break;
+        }
+        const contentHtml = cleanHtml(rawContent);
+        document.getElementById("contentContainer").innerHTML = contentHtml;
+      }
+    } catch (err) {
+      console.error("Failed to load news content:", err);
+      document.getElementById("contentContainer").innerHTML =
+        "<p>Error loading content.</p>";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", loadNewsContent);
+</script>
+
+<script>
+  const currentLanguage = localStorage.getItem("preferredLanguage") || "en";
+  const pageType = "news";
+
+  let currentPage = 1;
+  const itemsPerPage = 6;
+
+  // Decode HTML entities
+  function decodeHtml(html) {
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value;
+  }
+
+  // Clean HTML for content container
+  function cleanHtml(html) {
+    if (!html) return "";
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value.replace(/\s*data-(?:start|end)="[^"]*"/gi, "");
+  }
+
+  // Get localized field
+  function getLocalizedField(news) {
+    switch (currentLanguage) {
+      case "en":
+        return news.ShortTitle || "No Title";
+      case "np":
+        return news.Duration || "सामग्री उपलब्ध छैन";
+      case "nl":
+        return news.Uri || "Inhoud niet beschikbaar";
+      default:
+        return news.ShortTitle || "No Title";
+    }
+  }
+
+  // Localized static text
+  function getLocalizedTextFor(key) {
+    const translations = {
+      en: { publishedOn: "Published on", continueReading: "Continue Reading" },
+      np: { publishedOn: "प्रकाशित मिति", continueReading: "अधिक पढ्नुहोस्" },
+      nl: { publishedOn: "Geplaatst op", continueReading: "Verder lezen" },
+    };
+    return translations[currentLanguage]?.[key] || translations["en"][key];
+  }
+
+  // Display news listing
+  function displayNews(data, searchQuery = "") {
+    const newsContainer = document.getElementById("newsContainer");
+    if (!newsContainer) return;
+
+    if (!data || data.length === 0) {
+      newsContainer.innerHTML =
+        "<p class='text-warning'>No news items available.</p>";
+      return;
+    }
+
+    const reversedData = data.slice().reverse();
+    const filteredData = reversedData.filter((news) =>
+      getLocalizedField(news).toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const paginatedData = filteredData.slice(
+      startIndex,
+      startIndex + itemsPerPage
+    );
+
+    const newsHTML = paginatedData
+      .map((news) => {
+        const title = getLocalizedField(news);
+        const createdDate = news.CreatedDate
+          ? new Date(news.CreatedDate).toLocaleDateString()
+          : "Unknown";
+        const imageObj = news.PageCMSImage?.[0];
+        const imageUrl = imageObj ? ("/social" + imageObj.ImageUrl) : "/assets/images/default-news.png";
+
+        return `
+            <div class="col-lg-4 col-md-6 col-sm-6 mb-4">
+                <article class="blog-single-box">
+                    <div class="inner-box">
+                        <div class="blog-image">
+                            <img src="${imageUrl}" alt="${title}" class="img-fluid" />
+                        </div>
+                        <div class="blog-content">
+                          <h4 class="title text-truncate" style="max-width: 300px;">
+    <a href="news-detail?id=${news.PageSectionID}" class="text-truncate d-block">
+        ${title}
+    </a>
+</h4>
+                            <span class="text-muted d-block">${getLocalizedTextFor(
+          "publishedOn"
+        )}: ${createdDate}</span>
+                            <a href="news-detail?id=${news.PageSectionID
+          }" class="continue-reading">${getLocalizedTextFor(
+            "continueReading"
+          )}</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            `;
+      })
+      .join("");
+
+    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+    const paginationHTML = `
+            <ul class="pagination-menu mt-4">
+                ${Array.from({ length: totalPages }, (_, i) => {
+      const pageNum = i + 1;
+      return `<li><a href="#" class="${pageNum === currentPage ? "current" : ""
+        }" onclick="handlePageClick(${pageNum})">${pageNum}</a></li>`;
+    }).join("")}
+            </ul>
+        `;
+
+    newsContainer.innerHTML = `<section class="blog-section space bg-theme3">
+            <div class="container"><div class="row gx-25 gy-25">${newsHTML}</div>${paginationHTML}            </div>
+        </section>`;
+  }
+
+  function handlePageClick(pageNum) {
+    currentPage = pageNum;
+    loadNews();
+  }
+
+  async function loadNews() {
+    try {
+      const response = await fetch(
+        `/admin/pagecontentsByPageSectionType?PageSectionType=${pageType}`
+      );
+      const data = await response.json();
+      displayNews(data);
+    } catch (err) {
+      console.error("Failed to load news list:", err);
+      const newsContainer = document.getElementById("newsContainer");
+      newsContainer.innerHTML =
+        "<p class='text-danger'>Failed to load news. Please try again later.</p>";
+    }
+  }
+
+  // Initialize everything
+  document.addEventListener("DOMContentLoaded", () => {
+    loadPageContent();
+    loadNews();
+  });
+</script>

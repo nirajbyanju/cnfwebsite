@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html class="no-js">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="ie=edge" http-equiv="x-ua-compatible" />
+    <title>Changunarayan Foundation</title>
+    <meta content="Changunarayan Foundation" name="description" />
+    <meta content="Changunarayan Foundation" name="keywords" />
+    <meta content="INDEX,FOLLOW" name="robots" />
+
+    <!-- Mobile Specific Metas -->
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport" />
+
+    <!-- Favicons - Place favicon.ico in the root directory -->
+    <link href="assets/images/favicons/favicon.ico" rel="icon" sizes="32x32" type="image/png" />
+    <meta content="#ffffff" name="msapplication-TileColor" />
+    <meta content="#ffffff" name="theme-color" />
+
+    <!--==============================
+        Google Fonts
+      ============================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link href="../css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+
+    <!--==============================
+          All CSS File
+      ============================== -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/fontawesome/css/fontawesome.min.css" rel="stylesheet" />
+    <link href="assets/css/fancybox.min.css" rel="stylesheet" />
+    <link href="assets/css/swiper-bundle.min.css" rel="stylesheet" />
+    <link href="assets/css/animate.min.css" rel="stylesheet" />
+    <link href="assets/css/select2.min.css" rel="stylesheet" />
+    <link href="assets/css/jquery-ui.min.css" rel="stylesheet" />
+    <link href="assets/css/odometer.css" rel="stylesheet" />
+    <!-- Theme Custom CSS -->
+    <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body id="body" class="bg-white">
+
+    <!--==============================
+            Preloader
+            ==============================-->
+    <div class="loading-screen" id="loading-screen">
+        <div class="preloader-close">x</div>
+        <div class="animation-preloader">
+            <div class="txt-loading">Changunarayan Foundation</div>
+        </div>
+    </div>
+
+    <!--==============================
+      Header Area
+      ==============================-->
+    <header class="nav-header header-style3">
+        <div class="sticky-wrapper">
+            <div class="main-wrapper">
+                <!-- Main Menu Area -->
+                <div class="menu-area">
+                    <div class="row align-items-center justify-content-between">
+                        <div class="col-auto logo">
+                            <div class="header-logo">
+                                <a href="home.html" style="color:white" class="ml-2">
+                                    <img alt="logo" src="assets/images/logo/logo.png" />
+                                    Changunarayan Foundation
+                                </a>
+                                <a href="home.html">
+                                    <img alt="logo" src="assets/images/logo/logo.png" />
+                                    Changunarayan Foundation
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-auto nav-menu">
+                            <nav class="main-menu d-none d-lg-inline-block lh-1">
+                                <ul class="navigation">
+                                    <li class="menu-item-has-children language">
+                                        <a href="#" id="currentLanguageLink">
+                                            <img src="assets/images/flags/eng.png" alt="English" id="currentFlag" />
+                                            <span id="currentLanguageText">English</span>
+                                        </a>
+                                        <ul class="sub-menu">
+                                            <li>
+                                                <a href="#" onclick="changeLanguage('en', 'assets/images/flags/eng.png')">
+                                                    <img src="assets/images/flags/eng.png" alt="English" /> English
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" onclick="changeLanguage('np', 'assets/images/flags/nepali.png')">
+                                                    <img src="assets/images/flags/nepali.png" alt="Nepali" /> नेपाली
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" onclick="changeLanguage('nl', 'assets/images/flags/dutch.png')">
+                                                    <img src="assets/images/flags/dutch.png" alt="Dutch" /> Dutch
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div class="navbar-right d-inline-flex d-lg-none">
+                                <button class="menu-toggle sidebar-btn" type="button">
+                                    <span class="line"></span>
+                                    <span class="line"></span>
+                                    <span class="line"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-auto header-right-wrapper">
+                            <div class="header-right">
+                                <a href="/social/changunarayan/site/contact.html" class="theme-btn bg-theme">
+                                    <span class="link-effect">
+                                        <span class="effect-1">Contact Us</span>
+                                        <span class="effect-1">Contact Us</span>
+                                    </span><i class="fa-regular fa-arrow-right-long"></i>
+                                </a>
+                                <a href="https://ssdn.nl/?lang=en" target="_blank">
+                                    <img alt="logo"
+                                         src="assets/images/partners/sdn.png" />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!--==============================
+      Mobile Menu
+      ============================== -->
+    <div class="mobile-menu-wrapper">
+        <div class="mobile-menu-area">
+            <button class="menu-toggle"><i class="fas fa-times"></i></button>
+            <div class="mobile-logo">
+                <a href="home.html">
+                    <img alt="ChangunarayanFoundation"
+                         src="assets/images/logo/logo.png" />
+                </a>
+            </div>
+            <div class="mobile-menu">
+                <ul class="navigation">
+                    <!--Keep This Empty / Menu will come through Javascript-->
+                </ul>
+                <a href="/social/changunarayan/site/contact.html" class="theme-btn bg-theme">
+                    <span class="link-effect">
+                        <span class="effect-1">Contact Us</span>
+                        <span class="effect-1">Contact Us</span>
+                    </span><i class="fa-regular fa-arrow-right-long"></i>
+                </a>
+            </div>
+
+
+            <div class="sidebar-wrap">
+                <h6>Mandev Marga Changunarayan municipality,</h6>
+                <h6>Bhaktapur, Nepal</h6>
+            </div>
+            <div class="sidebar-wrap">
+                <h6><a href="tel:9849317572">+977 984-9317572</a></h6>
+                <h6>
+                    <a href="mailto:cnfnepal977@gmail.com">cnfnepal977@gmail.com </a>
+                </h6>
+            </div>
+            <div class="social-btn style3">
+                <a href="https://www.facebook.com/profile.php?id=100068497772858&mibextid=LQQJ4d&rdid=CpDBg2eERuOiWqFR&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2FJ7poDLPct4pm1gqJ%2F%3Fmibextid%3DLQQJ4d#profile.php?id=100068497772858&mibextid=LQQJ4d&rdid=CpDBg2eERuOiWqFR&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2FJ7poDLPct4pm1gqJ%2F%3Fmibextid%3DLQQJ4d#">
+                    <span class="link-effect">
+                        <span class="effect-1"><i class="fab fa-facebook"></i></span>
+                        <span class="effect-1"><i class="fab fa-facebook"></i></span>
+                    </span>
+                </a>
+                <a href="https://www.youtube.com/@changunarayanfoundation">
+                    <span class="link-effect">
+                        <span class="effect-1"><i class="fab fa-youtube"></i></span>
+                        <span class="effect-1"><i class="fab fa-youtube"></i></span>
+                    </span>
+                </a>
+                <a href="https://www.linkedin.com/in/changunarayan-foundation-25a873254/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app">
+                    <span class="link-effect">
+                        <span class="effect-1">
+                            <i class="fa-brands fa-linkedin"></i>
+                        </span>
+                        <span class="effect-1">
+                            <i class="fa-brands fa-linkedin"></i>
+                        </span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <!--<div id="menu-container"></div>-->
+    <div id="contentContainer"></div>
+    <div id="footerContainer"></div>
+
+    <!-- Scroll To Top -->
+    <div class="scroll-top">
+        <svg class="progress-circle svg-content" height="100%" viewbox="-1 -1 102 102" width="100%">
+            <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" style="
+            transition: stroke-dashoffset 10ms linear 0s;
+            stroke-dasharray: 307.919, 307.919;
+            stroke-dashoffset: 307.919;
+          "></path>
+        </svg>
+    </div>
+
+
+    <!-- Jquery -->
+    <script src="assets/js/vendor/jquery.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+
+    <script src="assets/js/swiper-bundle.min.js"></script>
+    <script src="assets/js/marquee.min.js"></script>
+    <script src="assets/js/jquery.fancybox.js"></script>
+    <script src="assets/js/select2.min.js"></script>
+    <script src="assets/js/jquery-ui.min.js"></script>
+    <script src="assets/js/jquery.validate.min.js"></script>
+    <script src="assets/js/jquery.appear.js"></script>
+    <script src="assets/js/jquery.odometer.min.js"></script>
+    <script src="assets/js/wow.min.js"></script>
+    <script src="assets/js/imagesloaded.pkgd.min.js"></script>
+    <script src="assets/js/isotope.pkgd.min.js"></script>
+    <script src="assets/js/lenis.min.js"></script>
+    <script src="assets/js/splite-type.min.js"></script>
+    <script src="assets/js/vanilla-tilt.min.js"></script>
+
+    <!-- Main Js File -->
+    <script src="assets/js/main.js"></script>
+    <script src="js/Menu.js"></script>
+    <script src="js/common.js"></script>
+
+
+    <script type="text/javascript">
+        createMenu();
+        createMobileMenu();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+  <%- include('../partials/head') %>
+
+  <body>
+    <% const typeMap={ project: 'projects' , news: 'news' , menu: 'dashboard' ,
+    dashboard: 'dashboard' }; const pageTitleMap={ project: 'Projects' , news:
+    'News' , menu: 'Menu' , dashboard: 'Menu' }; const
+    currentActivePage=typeMap[locals.type] || 'dashboard' ; const
+    currentPageTitle=pageTitleMap[locals.type] || 'Content' ; const
+    targetPage=typeMap[locals.type] || (locals.type + 's' ); %> <%-
+    include('../partials/sidebar', { activePage: currentActivePage }) %>
+
+    <!-- Main Workspace Area Area Area Area AREA AREA AREA AREA -->
+    <div class="main-wrapper" id="main-content">
+      <%- include('../partials/header', { pageTitle: currentPageTitle }) %>
+
+      <!-- Main Page Content AREA AREA AREA AREA -->
+      <main class="content-area-p0-area" id="dynamic-content-wrapper">
+        <!-- Menu Section HTML -->
+        <div id="section-menu" class="content-section">
+          <div class="container-fluid p-0">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0 text-dark">Content Management</h5>
+            </div>
+            <!-- menu create form -->
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+              <form id="mainForm">
+                <!-- Image Upload + Dates Row -->
+                <% if (locals.type !== 'menu') { %>
+                <div class="row mb-4">
+                  <!-- Image Upload (Left) -->
+                  <div class="col-md-6 mb-2">
+                    <label
+                      class="form-label text-dark fw-bold mb-3"
+                      style="font-size: 15px"
+                      >Upload Image <span class="text-danger">*</span></label
+                    >
+                    <div class="d-flex align-items-center gap-3">
+                      <!-- Image Preview -->
+                      <div
+                        class="bg-light rounded-3 d-flex align-items-center justify-content-center border"
+                        style="width: 100px; height: 100px; overflow: hidden"
+                      >
+                        <img
+                          id="image-preview"
+                          src="https://www.certificate.digital/images/theme/resize/cropping.webp"
+                          alt="Upload Preview"
+                          style="width: 100%; height: 100%; object-fit: cover"
+                        />
+                      </div>
+
+                      <!-- Upload Actions -->
+                      <div>
+                        <div class="d-flex gap-2 mb-2">
+                          <input
+                            type="file"
+                            id="image-upload"
+                            class="d-none"
+                            accept="image/jpeg, image/png, image/gif"
+                          />
+                          <button
+                            type="button"
+                            class="btn btn-dark btn-sm px-3 py-2 d-flex align-items-center gap-2 fw-medium rounded-2 border-0"
+                            onclick="document.getElementById('image-upload').click()"
+                            style="background-color: #335dff"
+                          >
+                            <i
+                              data-lucide="arrow-left-right"
+                              style="width: 15px; height: 15px"
+                            ></i>
+                            Change Image
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-danger btn-sm px-3 py-2 d-flex align-items-center gap-2 fw-medium rounded-2 border-0"
+                            onclick="resetImage()"
+                            style="background-color: #c02525"
+                          >
+                            <i
+                              data-lucide="trash-2"
+                              style="width: 15px; height: 15px"
+                            ></i>
+                            Remove
+                          </button>
+                        </div>
+                        <p class="text-muted mb-0" style="font-size: 13px">
+                          Use JPEG, PNG, or GIF
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Start Date & End Date (Right) -->
+                  <div class="col-md-6 mb-2">
+                    <div class="mb-3">
+                      <label
+                        for="start-date"
+                        class="form-label small text-muted fw-bold mb-1"
+                        >Start Date</label
+                      >
+                      <input
+                        type="date"
+                        class="form-control form-control-sm"
+                        id="start-date"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        for="end-date"
+                        class="form-label small text-muted fw-bold mb-1"
+                        >End Date</label
+                      >
+                      <input
+                        type="date"
+                        class="form-control form-control-sm"
+                        id="end-date"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <% } %>
+
+                <h6
+                  class="fw-bold mb-3 mt-4 pb-2 ps-2 fs-6"
+                  style="
+                    border-left: 3px solid #335dff;
+                    border-bottom: 1px solid #e0e0e0;
+                    color: #335dff;
+                  "
+                >
+                  English Content
+                </h6>
+                <div class="row mb-4">
+                  <div class="col-md-6 mb-2">
+                    <label
+                      for="title-en"
+                      class="form-label small text-muted fw-bold mb-1"
+                      >Title in English
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="title-en"
+                      placeholder="Enter title"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label
+                      for="medium-title-en"
+                      class="form-label small text-muted fw-bold mb-1"
+                      >Medium Title</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="medium-title-en"
+                      placeholder="Enter medium title"
+                    />
+                  </div>
+                  <div class="col-md-12 mb-2 mt-2">
+                    <label class="form-label small text-muted fw-bold mb-1"
+                      >English Title Content</label
+                    >
+                    <textarea class="editor" id="content-en"></textarea>
+                  </div>
+                </div>
+
+                <h6
+                  class="fw-bold mb-3 mt-5 fs-6 pb-2 ps-2"
+                  style="
+                    border-left: 3px solid #28a745;
+                    border-bottom: 1px solid #e0e0e0;
+                    color: #28a745;
+                  "
+                >
+                  Nepali Content
+                </h6>
+                <div class="row mb-4">
+                  <div class="col-md-6 mb-2">
+                    <label
+                      for="title-np"
+                      class="form-label small text-muted fw-bold mb-1"
+                      >Title in Nepali</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="title-np"
+                      placeholder="Enter title"
+                    />
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label
+                      for="medium-title-np"
+                      class="form-label small text-muted fw-bold mb-1"
+                      >Medium Title</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="medium-title-np"
+                      placeholder="Enter medium title"
+                    />
+                  </div>
+                  <div class="col-md-12 mb-2">
+                    <label class="form-label small text-muted fw-bold mb-1"
+                      >Nepali Title Content</label
+                    >
+                    <textarea class="editor" id="content-np"></textarea>
+                  </div>
+                </div>
+
+                <h6
+                  class="fw-bold fs-6 mb-3 mt-5 pb-2 ps-2"
+                  style="
+                    border-left: 3px solid #fd7e14;
+                    border-bottom: 1px solid #e0e0e0;
+                    color: #fd7e14;
+                  "
+                >
+                  Dutch Content
+                </h6>
+                <div class="row mb-4">
+                  <div class="col-md-6 mb-2">
+                    <label
+                      for="title-nl"
+                      class="form-label small text-muted fw-bold mb-1"
+                      >Title in Dutch</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="title-nl"
+                      placeholder="Enter title"
+                    />
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label
+                      for="medium-title-nl"
+                      class="form-label small text-muted fw-bold mb-1"
+                      >Medium Title</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="medium-title-nl"
+                      placeholder="Enter medium title"
+                    />
+                  </div>
+                  <div class="col-md-12 mb-2">
+                    <label class="form-label small text-muted fw-bold mb-1"
+                      >Dutch Title Content</label
+                    >
+                    <textarea class="editor" id="content-nl"></textarea>
+                  </div>
+                </div>
+
+                <div class="row mb-4" id="galleryContent"></div>
+
+                <div
+                  class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"
+                >
+                  <button
+                    type="button"
+                    class="btn btn-light btn-sm px-4 fw-medium"
+                    onclick="window.location.href='/admin/<%= targetPage %>'"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm px-5 fw-bold"
+                    id="submitBtn"
+                    style="background-color: #335dff; border: none"
+                  >
+                    Update Content
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bootstrap JS Bundle Area Area -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- jQuery and DataTables -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Lucide Icon Initialization -->
+    <script>
+      lucide.createIcons();
+    </script>
+    <!-- Sidebar Toggle Logic JS Area Area -->
+    <script>
+      const sidebar = document.getElementById("sidebar");
+      const mainContent = document.getElementById("main-content");
+      const toggleBtn = document.getElementById("toggle-sidebar");
+      const toggleIcon = document.getElementById("toggle-icon");
+
+      toggleBtn.addEventListener("click", function () {
+        if (window.innerWidth > 992) {
+          // Desktop: Toggle Fold State Area AREA AREA AREA AREA
+          sidebar.classList.toggle("collapsed");
+          mainContent.classList.toggle("full-width");
+
+          // Toggle toggle-button icon direction Area AREA AREA AREA AREA
+          if (sidebar.classList.contains("collapsed")) {
+            toggleIcon.setAttribute("data-lucide", "chevron-right");
+          } else {
+            toggleIcon.setAttribute("data-lucide", "chevron-left");
+          }
+          lucide.createIcons();
+        } else {
+          sidebar.classList.toggle("active");
+        }
+      });
+    </script>
+    <style>
+      .tox .tox-tbtn {
+        width: 28px !important;
+        height: 28px !important;
+      }
+
+      .tox .tox-tbtn svg {
+        width: 18px !important;
+        height: 18px !important;
+      }
+
+      .tox .tox-toolbar__group {
+        padding: 0 5px !important;
+      }
+    </style>
+
+    <script>
+      // Helper: decode HTML entities & strip data-start/data-end attributes
+      function cleanHtml(html) {
+        if (!html) return "";
+        var txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        var decoded = txt.value;
+        decoded = decoded.replace(/\s*data-(?:start|end)="[^"]*"/gi, "");
+        return decoded;
+      }
+
+      tinymce.init({
+        selector: ".editor",
+        height: 280,
+        menubar: false,
+        plugins: [
+          "advlist",
+          "autolink",
+          "lists",
+          "link",
+          "image",
+          "charmap",
+          "preview",
+          "anchor",
+          "searchreplace",
+          "visualblocks",
+          "code",
+          "fullscreen",
+          "insertdatetime",
+          "media",
+          "table",
+          "help",
+          "wordcount",
+        ],
+        toolbar:
+          "undo redo | bold italic underline | alignleft aligncenter alignright alignjustify | " +
+          "bullist numlist outdent indent | link unlink image table | " +
+          "subscript superscript | removeformat | code",
+        statusbar: false,
+        toolbar_mode: "sliding",
+
+        //   Allow SVG + related tags
+        extended_valid_elements: `
+      svg[*],
+      path[*],
+      text[*],
+      textPath[*],
+      defs[*],
+      style[*]
+    `,
+
+        //  Allow SVG inside body
+        valid_children: "+body[svg]",
+
+        //  Disable strict validation (needed for SVG, but use carefully)
+        verify_html: false,
+
+        // Clean pasted content
+        paste_preprocess: function (plugin, args) {
+          args.content = cleanHtml(args.content);
+        },
+
+        setup: function (editor) {
+          editor.on("init", async function () {
+            if (pageSectionId && pageSectionId !== "undefined") {
+              try {
+                const response = await fetch(
+                  "/admin/pagecontents/" + pageSectionId
+                );
+
+                if (response.status === 401) {
+                  window.location.href = "/admin/login";
+                  return;
+                }
+
+                const data = await response.json();
+                const page = data?.[0];
+
+                //  Ensure SVG tag names are correct (textPath NOT textpath)
+                function fixSvgCase(html) {
+                  if (!html) return "";
+                  return html.replace(/textpath/gi, "textPath");
+                }
+                tinymce
+                  .get("content-en")
+                  .setContent(cleanHtml(page?.LongTitle || ""));
+                tinymce
+                  .get("content-np")
+                  .setContent(cleanHtml(page?.Contents || ""));
+                tinymce
+                  .get("content-nl")
+                  .setContent(cleanHtml(page?.Contents2 || ""));
+              } catch (e) {
+                console.error("TinyMCE load error:", e);
+              }
+            }
+          });
+        },
+      });
+    </script>
+
+    <!-- Image Upload JS logic -->
+    <script>
+      const imageUpload = document.getElementById("image-upload");
+      const imagePreview = document.getElementById("image-preview");
+      const defaultImage =
+        "https://www.certificate.digital/images/theme/resize/cropping.webp";
+
+      if (imageUpload) {
+        imageUpload.addEventListener("change", function (event) {
+          const file = event.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              imagePreview.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+
+      function resetImage() {
+        if (imageUpload) imageUpload.value = "";
+        if (imagePreview) imagePreview.src = defaultImage;
+      }
+    </script>
+
+    <!-- fetch project data -->
+    <script>
+      const pageSectionId = "<%= id %>";
+      const englishTitle = document.getElementById("title-en");
+      const nepaliTitle = document.getElementById("title-np");
+      const dutchTitle = document.getElementById("title-nl");
+      const mediumTitleEn = document.getElementById("medium-title-en");
+      const startDateInput = document.getElementById("start-date");
+      const endDateInput = document.getElementById("end-date");
+
+      // Helper: format ISO date string to YYYY-MM-DD for date input
+      function formatDate(isoString) {
+        if (!isoString) return "";
+        return isoString.split("T")[0];
+      }
+
+      $(document).ready(async function () {
+        if (!pageSectionId || pageSectionId === "undefined") {
+          alert("No ID provided for editing. Redirecting...");
+          const target = "<%= targetPage %>";
+          window.location.href = "/admin/" + target;
+          return;
+        }
+
+        try {
+          const response = await fetch("/admin/pagecontents/" + pageSectionId);
+
+          if (response.status === 401) {
+            window.location.href = "/admin/login";
+            return;
+          }
+
+          const pageContents = await response.json();
+          if (pageContents && pageContents.length > 0) {
+            const page = pageContents[0];
+
+            // Fill the form fields
+            if (englishTitle) englishTitle.value = page.ShortTitle || "";
+            if (nepaliTitle) nepaliTitle.value = page.Duration || "";
+            if (dutchTitle) dutchTitle.value = page.Uri || "";
+            if (mediumTitleEn) mediumTitleEn.value = page.MediumTitle || "";
+            if (startDateInput)
+              startDateInput.value = formatDate(page.StartDate);
+            if (endDateInput) endDateInput.value = formatDate(page.EndDate);
+            console.log("id", page.ID);
+
+            const id = page.ID;
+
+            // Fetch and display associated images
+            if (id) {
+              try {
+                const imageResponse = await fetch(
+                  "/admin/pagecontentimage/" + id
+                );
+                if (imageResponse.ok) {
+                  const images = await imageResponse.json();
+
+                  // 1. Update main preview
+                  if (images && images.length > 0 && imagePreview) {
+                    imagePreview.src = "/social" + images[0].ImageUrl;
+                  }
+
+                  // 2. Special Gallery Handling (ID 20343)
+                  if (id == 20343) {
+                    const galleryContent =
+                      document.getElementById("galleryContent");
+                    let galleryHtml = `
+                                                    <div class="d-flex justify-content-between align-items-center mb-3 mt-5 pb-2 ps-2" style="border-bottom: 1px solid #e0e0e0;">
+                                                        <h3 class="fw-bold fs-6 mb-0" style="color: #000;">Gallery Images</h3>
+                                                        <div>
+                                                            <input type="file" id="gallery-upload" class="d-none" accept="image/*" onchange="uploadGalleryImage(event, '${id}')">
+                                                            <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-2" onclick="document.getElementById('gallery-upload').click()">
+                                                                <i data-lucide="plus" style="width: 15px; height: 15px;"></i> Add New Gallery Image
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex flex-wrap gap-3">
+                                                `;
+
+                    if (images && images.length > 0) {
+                      images.forEach((img) => {
+                        galleryHtml += `
+                                                            <div class="bg-light rounded-3 d-flex align-items-center justify-content-center border" style="width: 100px; height: 100px; overflow: hidden; position: relative;">
+                                                              <img src="/social${img.ImageUrl}" alt="Gallery Image" style="width: 100%; height: 100%; object-fit: cover;">
+                                                               <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-1 d-flex align-items-center justify-content-center" onclick="deleteImage('${img.ID}')" style="z-index: 10; width: 24px; height: 24px;">
+                                                                 <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                                               </button>
+                                                            </div>
+                                                        `;
+                      });
+                    } else {
+                      galleryHtml += `
+                                                        <div class="bg-light rounded-3 d-flex align-items-center justify-content-center border" style="width: 100px; height: 100px; overflow: hidden;">
+                                                          <img src="https://cdn.creativefabrica.com/2021/04/05/Image-Upload-Icon-Graphics-10388650-1-1-580x386.jpg" alt="Upload Preview" style="width: 100%; height: 100%; object-fit: cover;">
+                                                        </div>
+                                                    `;
+                    }
+                    galleryHtml += `</div>`;
+                    galleryContent.innerHTML = galleryHtml;
+                    lucide.createIcons();
+                  }
+                }
+              } catch (imgError) {
+                console.error("Failed to load project images:", imgError);
+              }
+            }
+
+            // Handle image upload
+            const mainImageUpload = document.getElementById("image-upload");
+            if (mainImageUpload) {
+              mainImageUpload.addEventListener("change", async function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                  const formData = new FormData();
+                  formData.append("image", file);
+                  formData.append("PageCmsID", id);
+
+                  const response = await fetch("/admin/pagecontentimage", {
+                    method: "POST",
+                    body: formData,
+                  });
+
+                  if (response.ok) {
+                    alert("Image uploaded successfully!");
+                    location.reload();
+                  } else {
+                    alert("Failed to upload image");
+                  }
+                }
+              });
+            }
+          }
+        } catch (e) {
+          console.error("Failed to load project pages:", e);
+        }
+      });
+
+      // Handle Form submission
+      document
+        .getElementById("mainForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const btn = document.getElementById("submitBtn");
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+
+          // Prepare payload
+          const payload = {
+            PageSectionType: "<%= type %>".toUpperCase(),
+            ShortTitle: englishTitle ? englishTitle.value : "",
+            Duration: nepaliTitle ? nepaliTitle.value : "",
+            Uri: dutchTitle ? dutchTitle.value : "",
+            MediumTitle: mediumTitleEn ? mediumTitleEn.value : "",
+            LongTitle: tinymce.get("content-en")
+              ? tinymce.get("content-en").getContent()
+              : "",
+            Contents: tinymce.get("content-np")
+              ? tinymce.get("content-np").getContent()
+              : "",
+            Contents2: tinymce.get("content-nl")
+              ? tinymce.get("content-nl").getContent()
+              : "",
+            StartDate: startDateInput ? startDateInput.value : null,
+            EndDate: endDateInput ? endDateInput.value : null,
+          };
+
+          try {
+            const url = "/admin/pagecontents/" + pageSectionId;
+            const method = "PUT";
+
+            const response = await fetch(url, {
+              method: method,
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(payload),
+            });
+
+            if (response.status === 401) {
+              window.location.href = "/admin/login";
+              return;
+            }
+
+            const result = await response.json();
+            if (result.success) {
+              alert("Updated successfully!");
+              const target = "<%= targetPage %>";
+              window.location.href = "/admin/" + target;
+            } else {
+              alert("Error: " + result.message);
+              btn.disabled = false;
+              btn.textContent = "Update Content";
+            }
+          } catch (err) {
+            console.error("Submit error:", err);
+            alert("An error occurred while saving.");
+            btn.disabled = false;
+            btn.textContent = "Update Content";
+          }
+        });
+
+      async function deleteImage(imageId) {
+        if (!confirm("Are you sure you want to delete this image?")) return;
+
+        try {
+          const response = await fetch(`/admin/pagecontentimage/${imageId}`, {
+            method: "DELETE",
+          });
+
+          const result = await response.json();
+          if (result.success) {
+            alert("Image deleted successfully!");
+            location.reload();
+          } else {
+            alert("Failed to delete image: " + result.message);
+          }
+        } catch (err) {
+          console.error("Delete error:", err);
+          alert("An error occurred while deleting the image.");
+        }
+      }
+
+      async function uploadGalleryImage(event, pageCmsId) {
+        const file = event.target.files[0];
+        if (file) {
+          const formData = new FormData();
+          formData.append("image", file);
+          formData.append("PageCmsID", pageCmsId);
+
+          try {
+            const response = await fetch("/admin/pagecontentimage", {
+              method: "POST",
+              body: formData,
+            });
+
+            if (response.ok) {
+              alert("Image uploaded successfully!");
+              location.reload();
+            } else {
+              alert("Failed to upload image");
+            }
+          } catch (err) {
+            console.error("Upload error:", err);
+            alert("An error occurred while uploading.");
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

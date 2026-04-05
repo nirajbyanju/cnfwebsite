@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html class="no-js">
+  <head>
+    <%- include('partials/head') %>
+    <style>
+      .char {
+        display: inline-block;
+        opacity: 0;
+        transform: translateX(20px);
+        transition: opacity 0.5s, transform 0.5s;
+      }
+
+      .char.show {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    </style>
+  </head>
+
+<body id="body">
+  <!-- Preloader -->
+  <div id="loading-screen" class="loading-screen" data-auto-reveal="false"
+    style="display: flex !important; visibility: visible !important; opacity: 1 !important;">
+    <div class="preloader-close">x</div>
+    <div class="animation-preloader">
+      <div class="txt-loading">
+        <span> Changunarayan </span> <span> Foundation </span>
+      </div>
+    </div>
+  </div>
+  <!-- Hidden Page Wrapper -->
+    <div id="main-reveal" style="opacity: 0; visibility: hidden; transition: opacity 0.4s ease-in-out, visibility 0.4s;">
+      <%- include('partials/header') %>
+
+
+    <!-- Content -->
+    <main role="main">
+      <div id="pageContent"></div>
+
+          <%- include('partials/footer') %>
+    </div> <!-- Close main-reveal -->
+
+    <%- include('partials/scripts') %>
+
+    <script>
+      // Helper: decode HTML entities
+      function decodeHTML(html) {
+        if (!html) return "";
+        var txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        return txt.value;
+      }
+
+      // Smooth Reveal Function: Fades out loader and fades in content
+      function revealPage() {
+        const loader = document.getElementById("loading-screen");
+        const main = document.getElementById("main-reveal");
+        
+        main.style.visibility = "visible";
+        main.style.opacity = "1";
+        
+        setTimeout(() => {
+          loader.style.opacity = "0";
+          loader.style.pointerEvents = "none";
+          setTimeout(() => {
+            loader.style.display = "none";
+          }, 500);
+        }, 300);
+      }
+
+      const PageSectionID = "10268";
+      const testinomalID = "10319";
+      const newsID = "10320";
+      const initiativesID = "10271";
+      const currentLang = localStorage.getItem("preferredLanguage") || "en";
+
+      // 1. Create a promise that resolves when ALL window assets (images, fonts, scripts) are loaded
+      const windowLoaded = new Promise(resolve => window.addEventListener('load', resolve));
+
+      // 2. Double Gate Initialization: Wait for DOM + ALL API Data + Assets before reveal
+      document.addEventListener("DOMContentLoaded", async function () {
+        try {
+          // A. Parallelize primary content fetch and all sub-content fetches
+          const contentPromises = [
+            fetch(`/admin/pagecontents/${PageSectionID}`).then(res => res.json()),
+            fetch(`/admin/pagecontents/${testinomalID}`).then(res => res.json()),
+            fetch(`/admin/pagecontents/${initiativesID}`).then(res => res.json()),
+            fetch(`/admin/pagecontentsByPageSectionType?PageSectionType=NEWS`).then(res => res.json())
+          ];
+
+          // B. Wait for EVERY gate to open (Main Data, Sub Data, and Window Assets)
+          const [mainData, testData, initiativesData, newsData, _] = await Promise.all([
+            ...contentPromises,
+            windowLoaded
+          ]);
+
+          // C. Inject Primary Content
+          const mainItem = mainData?.[0];
+          if (mainItem) {
+            let rawContent = (currentLang === "np") ? mainItem.Contents : (currentLang === "nl" ? mainItem.Contents2 : mainItem.LongTitle);
+            document.getElementById("pageContent").innerHTML = decodeHTML(rawContent).replace(/\s*data-(?:start|end)="[^"]*"/gi, "");
+            
+            const appointmentForm = document.querySelector(".appointment-form");
+            if (appointmentForm) {
+              appointmentForm.setAttribute(
+                "onsubmit",
+                "checkEmail(event); return false;"
+              );
+            }
+          }
+
+          // D. Inject Sub-Contents (Testimonials, etc.)
+          // Handle Testimonials
+          if (testData && testData.length > 0) {
+            const nepaliTestimonial = document.getElementById("NepaliTestimonial");
+            const englishTestimonial = document.getElementById("EnglishTestimonial");
+            const dutchTestimonial = document.getElementById("DutchTestimonial");
+            if (englishTestimonial) englishTestimonial.innerHTML = decodeHTML(testData.map(obj => obj.LongTitle).join(''));
+            if (nepaliTestimonial) nepaliTestimonial.innerHTML = decodeHTML(testData.map(obj => obj.Contents).join(''));
+            if (dutchTestimonial) dutchTestimonial.innerHTML = decodeHTML(testData.map(obj => obj.Contents2).join(''));
+          }
+
+          // Handle Initiatives
+          if (initiativesData && initiativesData.length > 0) {
+            const nepaliInitiatives = document.getElementById("NepaliInitiatives");
+            const englishInitiatives = document.getElementById("EnglishInitiatives");
+            const dutchInitiatives = document.getElementById("DutchInitiatives");
+            if (englishInitiatives) englishInitiatives.innerHTML = decodeHTML(initiativesData.map(obj => obj.LongTitle).join(''));
+            if (nepaliInitiatives) nepaliInitiatives.innerHTML = decodeHTML(initiativesData.map(obj => obj.Contents).join(''));
+            if (dutchInitiatives) dutchInitiatives.innerHTML = decodeHTML(initiativesData.map(obj => obj.Contents2).join(''));
+          }
+
+          // Handle News
+          if (newsData && newsData.length > 0) {
+            const getLocalizedField = (news, lang) => {
+              if (lang === "np") return news.Duration || "सामग्री उपलब्ध छैन";
+              if (lang === "nl") return news.Uri || "Inhoud niet beschikbaar";
+              return news.ShortTitle || "No Title";
+            };
+            const translations = {
+              en: { publishedOn: "Published on", continueReading: "Continue Reading" },
+              np: { publishedOn: "प्रकाशित मिति", continueReading: "अधिक पढ्नुहोस्" },
+              nl: { publishedOn: "Geplaatst op", continueReading: "Verder lezen" }
+            };
+            const generateCards = (data, targetLang) => {
+              const limitData = data.slice().reverse().slice(0, 3);
+              const cardsHtml = limitData.map(news => {
+                const title = getLocalizedField(news, targetLang);
+                const createdDate = news.CreatedDate ? new Date(news.CreatedDate).toLocaleDateString() : "Unknown";
+                const imageObj = news.PageCMSImage && news.PageCMSImage[0];
+                const imageUrl = imageObj ? ("/social" + imageObj.ImageUrl) : "/assets/images/default-news.png";
+                const pubText = translations[targetLang]?.publishedOn || translations["en"].publishedOn;
+                const continueText = translations[targetLang]?.continueReading || translations["en"].continueReading;
+                return `
+                  <div class="col-lg-4 col-md-6 col-sm-6 mb-4">
+                      <article class="blog-single-box">
+                          <div class="inner-box">
+                              <div class="blog-image"><img src="${imageUrl}" alt="${title}" class="img-fluid" /></div>
+                              <div class="blog-content">
+                                <h4 class="title text-truncate" style="max-width: 300px;"><a href="/news-detail?id=${news.PageSectionID}" class="text-truncate d-block">${title}</a></h4>
+                                <span class="text-muted d-block">${pubText}: ${createdDate}</span>
+                                <a href="/news-detail?id=${news.PageSectionID}" class="continue-reading">${continueText}</a>
+                              </div>
+                          </div>
+                      </article>
+                  </div>`;
+              }).join('');
+              return `<div class="row gx-25 gy-25">${cardsHtml}</div>`;
+            };
+            const nepaliNews = document.getElementById("NepaliNews");
+            const englishNews = document.getElementById("EnglishNews");
+            const dutchNews = document.getElementById("DutchNews");
+            if (englishNews) englishNews.innerHTML = generateCards(newsData, 'en');
+            if (nepaliNews) nepaliNews.innerHTML = generateCards(newsData, 'np');
+            if (dutchNews) dutchNews.innerHTML = generateCards(newsData, 'nl');
+          }
+
+          // E. Finalize UI and Reveal smoothly
+          if (window.reinitializeUI) {
+            window.reinitializeUI();
+          }
+
+          requestAnimationFrame(() => {
+            revealPage();
+          });
+
+        } catch (e) {
+          console.error("Critical Page Load Error:", e);
+          revealPage(); // Fallback so page isn't stuck
+        }
+      });
+    </script>
+    </main>
+</body>
+
+            if (window.reinitializeUI) {
+              window.reinitializeUI();
+            }
+          } catch (e) {
+            console.error("Failed to load about page content:", e);
+          }
+        })();
+      </script>
+    </main>
+  </body>
+</html>

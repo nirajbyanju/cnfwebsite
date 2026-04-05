@@ -1,0 +1,91 @@
+<!-- JS Scripts -->
+<script src="/social/changunarayan/site/assets/js/vendor/jquery.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/bootstrap.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/swiper-bundle.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/marquee.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/jquery.fancybox.js"></script>
+<script src="/social/changunarayan/site/assets/js/select2.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/jquery-ui.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/jquery.validate.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/jquery.appear.js"></script>
+<script src="/social/changunarayan/site/assets/js/jquery.odometer.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/wow.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/imagesloaded.pkgd.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/isotope.pkgd.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/lenis.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/splite-type.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/vanilla-tilt.min.js"></script>
+<script src="/social/changunarayan/site/assets/js/main.js"></script>
+<script src="/social/changunarayan/site/js/Menu.js"></script>
+<script src="/social/changunarayan/site/js/common.js"></script>
+
+<script type="text/javascript">
+  createMenu();
+</script>
+
+<script>
+  function checkEmail(event) {
+    event.preventDefault();
+
+    let fullName = document.getElementById("fullName")?.value.trim();
+    let userEmail = document.getElementById("userEmail")?.value.trim();
+    let message = document.getElementById("msg")?.value.trim();
+
+    // Contact page specific fields
+    let phone = document.getElementById("phone")?.value.trim();
+    let subject = document.getElementById("subject")?.value.trim();
+    let terms = document.getElementById("terms");
+
+    // Home page specific field
+    let service = document.getElementById("service")?.value.trim();
+
+    if (!fullName || !userEmail || !message) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    if (phone !== undefined && !phone) {
+      alert("Please enter your phone number.");
+      return;
+    }
+    if (subject !== undefined && !subject) {
+      alert("Please enter a subject.");
+      return;
+    }
+
+    //  Contact page — terms compulsory
+    if (terms && !terms.checked) {
+      alert("Please accept the terms and conditions.");
+      return;
+    }
+
+    //  Home page — service/subject compulsory
+    if (service !== undefined && !service) {
+      alert("Please select a subject.");
+      return;
+    }
+
+    let templateParams = {
+      to_name: "Changunarayan Foundation",
+      from_name: fullName,
+      email: userEmail,
+      phone: phone || "N/A",
+      subject: subject || service, // contact uses subject, home uses service
+      message: message,
+    };
+
+    emailjs
+      .send("service_tinf4s2", "template_18ssawr", templateParams)
+      .then(function () {
+        alert("Message sent successfully!");
+        const form =
+          document.getElementById("contact_form") ||
+          document.querySelector(".appointment-form");
+        if (form) form.reset();
+      })
+      .catch(function (error) {
+        console.error("EmailJS Error:", error);
+        alert("Error sending message. Please try again.");
+      });
+  }
+</script>

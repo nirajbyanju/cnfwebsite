@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html class="no-js">
+
+<head>
+    <%- include('partials/head') %>
+</head>
+
+<body id="body">
+    <!-- Preloader -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="preloader-close">x</div>
+        <div class="animation-preloader">
+            <div class="txt-loading"> <span> Changunarayan </span> <span> Foundation </span> </div>
+        </div>
+    </div>
+
+    <%- include('partials/header') %>
+
+
+        <!-- Content -->
+        <main role="main">
+            <div id="pageContent"></div>
+            <script>
+                function getLocalizedField(project, language) {
+                    switch (language) {
+                        case 'en': return project.ShortTitle || 'No Title Available';
+                        case 'np': return project.Duration || 'सामग्री उपलब्ध छैन';
+                        case 'nl': return project.Uri || 'Inhoud niet beschikbaar';
+                        default: return project.ShortTitle || 'No Title Available';
+                    }
+                }
+
+                function decodeHTML(html) {
+                    if (!html) return '';
+                    var txt = document.createElement('textarea');
+                    txt.innerHTML = html;
+                    return txt.value;
+                }
+
+                const PageSectionID = "10281";
+                const PageSectionType = "Project";
+                const currentLang = localStorage.getItem('preferredLanguage') || 'en';
+
+                (async function init() {
+                    try {
+                        const templateRes = await fetch(`/admin/pagecontents/${PageSectionID}`);
+                        const templateData = await templateRes.json();
+                        const template = templateData?.[0];
+
+                        if (template) {
+                            let rawContent = '';
+                            switch (currentLang) {
+                                case 'np': rawContent = template.Contents || ''; break;
+                                case 'nl': rawContent = template.Contents2 || ''; break;
+                                default: rawContent = template.LongTitle || ''; break;
+                            }
+
+                            let decoded = decodeHTML(rawContent);
+                            decoded = decoded.replace(/\s*data-(?:start|end)="[^"]*"/gi, '');
+                            document.getElementById('pageContent').innerHTML = decoded;
+                        }
+
+                        const contentRes = await fetch(`/admin/pagecontentsByPageSectionType?PageSectionType=${PageSectionType}`);
+                        const contentData = await contentRes.json();
+
+                        setTimeout(() => displayProjects(contentData, currentLang), 50);
+
+                    } catch (e) {
+                        console.error("Initialization Error:", e);
+                    }
+                })();
+
+
+                function displayProjects(data, language, searchQuery = '') {
+                    const projectsContainer = document.getElementById('projectsContainer');
+                    if (!projectsContainer) return;
+
+                    if (!data || data.length === 0) {
+                        projectsContainer.innerHTML = '<div class="col-12 py-5 text-center text-muted">No projects found for the selected criteria.</div>';
+                        return;
+                    }
+
+                    const filteredData = data.filter(p => (p.ShortTitle || '').toLowerCase().includes(searchQuery.toLowerCase()));
+
+                    const projectsHTML = filteredData.map(project => {
+                        const localizedTitle = getLocalizedField(project, language);
+                        const imageObj = project.PageCMSImage?.[0];
+                        // console.log(imageObj.ImageUrl)
+                        const imageUrl = imageObj ? ("/social" + imageObj.ImageUrl) : '/social/changunarayan/site/assets/images/project/KUSHALLOGO.png';
+
+                        return `
+                        <div class="col-lg-4 col-md-6 col-sm-6 grid-item ${localizedTitle.toLowerCase().replace(/\s+/g, '')}">
+                            <div class="case-single-item overlay-anim1">
+                                <img class="img" src="${imageUrl}" alt="${localizedTitle}">
+                                <div class="case-info">
+                                    <h4 class="title">
+                                        <a href="project-detail?id=${project.PageSectionID}" >${localizedTitle}</a>
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                                   `;
+                    }).join('');
+
+                    projectsContainer.innerHTML = `<div class="row">${projectsHTML}</div>`;
+                }
+            </script>
+
+            <%- include('partials/footer') %>
+                <%- include('partials/scripts') %>
+        </main>
+</body>
+
+</html>

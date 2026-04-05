@@ -1,0 +1,91 @@
+<div id="footerContainer"></div>
+
+<!-- Scroll To Top -->
+<div class="scroll-top">
+  <svg class="progress-circle svg-content" viewBox="-1 -1 102 102">
+    <path
+      d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"
+      style="
+        transition: stroke-dashoffset 10ms linear 0s;
+        stroke-dasharray: 307.919, 307.919;
+        stroke-dashoffset: 307.919;
+      "
+    ></path>
+  </svg>
+</div>
+
+<script>
+  {
+     const pageSectionId = 10279;
+     const currentLang = localStorage.getItem('preferredLanguage') || 'en';
+  
+    function decodeHtml(html) {
+      const txt = document.createElement("textarea");
+      txt.innerHTML = html;
+      return txt.value;
+    }
+  
+    async function loadFooterContent() {
+      try {
+        const response = await fetch("/admin/pagecontents/" + pageSectionId);
+  
+        // const response = await fetch(apiUrl);
+        const data = await response.json();
+  
+        const footerContainer = document.getElementById("footerContainer");
+  
+        const defaultFooterContent = `
+          <div class="footer-bottom">
+            <div class="container">
+              <div class="row">
+                <div class="col-md-6">
+                  <p class="mb-0">&copy;2024 - All Rights Reserved by 
+                    <a href="/">Changunarayan Foundation</a>
+                  </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                  <div class="footer-policy">
+                    <p>Powered by : 
+                      <a href="https://asterinnovations.com/">Aster Innovations Pvt. Ltd.</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+  
+        let content = defaultFooterContent;
+  
+        if (data && data.length > 0) {
+          const footer = data[0];
+  
+          switch (currentLang) {
+            case "np":
+              content = footer.Contents || defaultFooterContent;
+              break;
+            case "nl":
+              content = footer.Contents2 || defaultFooterContent;
+              break;
+            default:
+              content = footer.LongTitle || defaultFooterContent;
+          }
+  
+          content = decodeHtml(content);
+        }
+  
+        footerContainer.innerHTML = content;
+  
+      } catch (err) {
+        console.error("Footer load failed:", err);
+        document.getElementById("footerContainer").innerHTML =
+          "<p>Error loading footer.</p>";
+      }
+    }
+  
+    document.addEventListener("DOMContentLoaded", function () {
+      loadFooterContent();
+    });
+  }
+  </script>
+

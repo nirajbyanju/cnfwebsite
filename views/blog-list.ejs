@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html class="no-js">
+
+<head>
+    <%- include('partials/head') %>
+</head>
+
+<body id="body">
+    <!-- Preloader -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="preloader-close">x</div>
+        <div class="animation-preloader">
+            <div class="txt-loading"> <span> Changunarayan </span> <span> Foundation </span> </div>
+        </div>
+    </div>
+
+    <%- include('partials/header') %>
+
+
+    <!-- Content -->
+    <main role="main">
+        @RenderBody()
+
+    </main>
+
+    <%- include('partials/footer') %>
+    <%- include('partials/scripts') %>
+
+</body>
+
+</html>

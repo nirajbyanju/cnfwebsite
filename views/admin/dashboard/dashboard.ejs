@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<%- include('../partials/head') %>
+
+    <body>
+
+        <%- include('../partials/sidebar', { activePage: 'dashboard' }) %>
+
+            <!-- Main Workspace Area Area Area Area AREA AREA AREA AREA -->
+            <div class="main-wrapper" id="main-content">
+
+                <%- include('../partials/header', { pageTitle: 'Menu' }) %>
+
+                    <!-- Main Page Content AREA AREA AREA AREA -->
+                    <main class="content-area-p0-area" id="dynamic-content-wrapper">
+
+                        <!-- Menu Section HTML -->
+                        <div id="section-menu" class="content-section">
+                            <div class="container-fluid p-0">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="fw-bold mb-0 text-dark">Menu Management</h5>
+                                    <!-- <button
+                                        class="btn btn-primary btn-sm rounded-2 px-3 py-1 shadow-sm d-flex align-items-center gap-1 fw-medium"
+                                        style="background-color: var(--primary-color); border-color: var(--primary-color); font-size: 13px;">
+                                        <i data-lucide="plus" style="width: 14px; height: 14px;"></i> Add Menu
+                                    </button> -->
+                                </div>
+                                <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover align-middle datatable w-100"
+                                            style="font-size: 14px;">
+                                            <thead class="table-light text-muted small text-uppercase">
+                                                <tr>
+                                                    <th class="ps-3 fw-600 border-0">Menu Name</th>
+                                                    <th class="fw-600 border-0">Link</th>
+                                                    <th class="fw-600 border-0">Description</th>
+                                                    <th class="pe-3 fw-600 border-0 text-end">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+
+            <!-- Bootstrap JS Bundle Area Area -->
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+            <!-- jQuery and DataTables -->
+            <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+            <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+            <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+            <!-- Lucide Icon Initialization -->
+            <script>
+                lucide.createIcons();
+            </script>
+
+            <!-- DataTable Initialization -->
+            <script>
+                $(document).ready(async function () {
+                    try {
+                        const response = await fetch("/admin/pagesections?PageSectionType=MENU");
+
+                        if (response.status === 401) {
+                            window.location.href = '/admin/login';
+                            return;
+                        }
+
+                        const pages = await response.json();
+
+                        const tbody = document.querySelector('table.datatable tbody');
+                        tbody.innerHTML = '';
+
+                        pages.forEach(page => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                            <td class="ps-3 fw-bold text-dark text-truncate" style="max-width: 200px;" title="${page.SectionName || page.title || 'Untitled'}">${page.SectionName || page.title || 'Untitled'}</td>
+                            <td class="text-muted text-truncate" style="max-width: 150px;" title="/${page.SectionCode || page.slug || ''}">/${page.SectionCode || page.slug || ''}</td>
+                            <td class="text-muted text-truncate" style="max-width: 250px;" title="${page.SectionDescription || ''}">${page.SectionDescription || ''}</td>
+
+                            <td class="pe-3 text-end">
+                                <button onclick="window.location.href='/admin/form?type=menu&id=${page.PageSectionID}'" class="btn btn-light text-primary me-1 px-2 py-1" style="font-size: 13px;"><i data-lucide="edit-3" style="width: 14px; height: 14px; margin-right: 5px;"></i>Edit Page</button>
+                              <!--  <button class="btn btn-light text-danger px-2 py-1" style="font-size: 13px; display: hidden;"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button> -->
+                            </td>
+                        `;
+                            tbody.appendChild(tr);
+                        });
+                    } catch (e) {
+                        console.error("Failed to load pages:", e);
+                    }
+
+                    $('.datatable').DataTable({
+                        language: {
+                            search: "",
+                            searchPlaceholder: "Search records...",
+                            paginate: {
+                                previous: '<i data-lucide="chevron-left" style="width: 14px; height: 14px;"></i>',
+                                next: '<i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>'
+                            }
+                        },
+                        drawCallback: function (settings) {
+                            if (window.lucide) {
+                                window.lucide.createIcons();
+                            }
+                        }
+                    });
+                });
+            </script>
+
+            <!-- Sidebar Toggle Logic JS Area Area -->
+            <script>
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('main-content');
+                const toggleBtn = document.getElementById('toggle-sidebar');
+                const toggleIcon = document.getElementById('toggle-icon');
+
+                toggleBtn.addEventListener('click', function () {
+                    if (window.innerWidth > 992) {
+                        // Desktop: Toggle Fold State Area AREA AREA AREA AREA
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('full-width');
+
+                        // Toggle toggle-button icon direction Area AREA AREA AREA AREA
+                        if (sidebar.classList.contains('collapsed')) {
+                            toggleIcon.setAttribute('data-lucide', 'chevron-right');
+                        } else {
+                            toggleIcon.setAttribute('data-lucide', 'chevron-left');
+                        }
+                        lucide.createIcons();
+                    } else {
+                        sidebar.classList.toggle('active');
+                    }
+                });
+            </script>
+
+    </body>
+
+</html>

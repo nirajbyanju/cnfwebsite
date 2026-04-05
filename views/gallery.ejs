@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html class="no-js">
+
+<head>
+    <%- include('partials/head') %>
+</head>
+
+<body id="body">
+    <!-- Preloader -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="preloader-close">x</div>
+        <div class="animation-preloader">
+            <div class="txt-loading"> <span> Changunarayan </span> <span> Foundation </span> </div>
+        </div>
+    </div>
+
+    <%- include('partials/header') %>
+
+        <main role="main">
+
+            <div id="pageContent"></div>
+
+            <!-- Gallery Container
+            <div id="galleryContainer" class="container py-4"></div> -->
+
+            <!-- Pagination Container -->
+            <div id="paginationContainer" class="text-center mt-2 container mb-1"></div>
+
+            <!-- Image Modal -->
+            <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <img id="modalImage" src="" class="img-fluid" alt="Preview">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="/social/changunarayan/site/js/gallery.js"></script>
+            <script>
+                function getLocalizedField(project, language) {
+                    switch (language) {
+                        case 'en': return project.ShortTitle || 'No Title Available';
+                        case 'np': return project.Duration || 'सामग्री उपलब्ध छैन';
+                        case 'nl': return project.Uri || 'Inhoud niet beschikbaar';
+                        default: return project.ShortTitle || 'No Title Available';
+                    }
+                }
+
+                function decodeHTML(html) {
+                    if (!html) return '';
+                    var txt = document.createElement('textarea');
+                    txt.innerHTML = html;
+                    return txt.value;
+                }
+
+                const PageSectionID = "10344";
+                const PageSectionType = "Gallery";
+                const currentLang = localStorage.getItem('preferredLanguage') || 'en';
+
+                (async function init() {
+                    try {
+                        const templateRes = await fetch(`/admin/pagecontents/${PageSectionID}`);
+                        const templateData = await templateRes.json();
+                        const template = templateData?.[0];
+
+                        if (template) {
+                            let rawContent = '';
+                            switch (currentLang) {
+                                case 'np': rawContent = template.Contents || ''; break;
+                                case 'nl': rawContent = template.Contents2 || ''; break;
+                                default: rawContent = template.LongTitle || ''; break;
+                            }
+
+                            let decoded = decodeHTML(rawContent);
+                            decoded = decoded.replace(/\s*data-(?:start|end)="[^"]*"/gi, '');
+                            document.getElementById('pageContent').innerHTML = decoded;
+                        }
+
+                    } catch (e) {
+                        console.error("Initialization Error:", e);
+                    }
+                })();
+
+
+           
+            </script>
+        </main>
+        <%- include('partials/footer') %> <%- include('partials/scripts') %>
+
+</body>
+
+</html>

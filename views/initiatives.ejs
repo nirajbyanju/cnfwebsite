@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html class="no-js">
+  <head>
+    <%- include('partials/head') %>
+    <style>
+      .char {
+        display: inline-block;
+        opacity: 0;
+        transform: translateX(20px);
+        transition: opacity 0.5s, transform 0.5s;
+      }
+
+      .char.show {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    </style>
+  </head>
+
+  <body id="body">
+    <!-- Preloader -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="preloader-close">x</div>
+      <div class="animation-preloader">
+        <div class="txt-loading">
+          <span> Changunarayan </span> <span> Foundation </span>
+        </div>
+      </div>
+    </div>
+
+    <%- include('partials/header') %>
+
+    <!-- Content -->
+    <main role="main">
+      <div id="initiativesContainer"></div>
+
+      <%- include('partials/footer') %> <%- include('partials/scripts') %>
+      <script>
+        // Helper: decode HTML entities
+        function decodeHTML(html) {
+          if (!html) return "";
+          var txt = document.createElement("textarea");
+          txt.innerHTML = html;
+          return txt.value;
+        }
+
+        const PageSectionID = "10271";
+        const currentLang = localStorage.getItem("preferredLanguage") || "en";
+
+        function animateText() {
+          const elements = document.querySelectorAll(".bold");
+
+          elements.forEach((el) => {
+            const text = el.innerText;
+            el.innerHTML = "";
+
+            text.split("").forEach((char, index) => {
+              const span = document.createElement("span");
+              span.classList.add("char");
+              span.innerText = char;
+
+              el.appendChild(span);
+
+              setTimeout(() => {
+                span.classList.add("show");
+              }, index * 50);
+            });
+          });
+        }
+
+        (async function () {
+          try {
+            const response = await fetch(
+              `/admin/pagecontents/${PageSectionID}`
+            );
+            const data = await response.json();
+            const item = data?.[0];
+            if (!item) return;
+
+            // Pick the right content field based on language
+            let rawContent = "";
+            switch (currentLang) {
+              case "np":
+                rawContent = item.Contents || "";
+                break;
+              case "nl":
+                rawContent = item.Contents2 || "";
+                break;
+              default:
+                rawContent = item.LongTitle || "";
+                break;
+            }
+
+            let decoded = decodeHTML(rawContent);
+            decoded = decoded.replace(/\s*data-(?:start|end)="[^"]*"/gi, "");
+            document.getElementById("initiativesContainer").innerHTML = decoded;
+
+            if (typeof WOW !== "undefined") {
+              new WOW().init();
+            }
+
+            animateText();
+          } catch (e) {
+            console.error("Failed to load about page content:", e);
+          }
+        })();
+      </script>
+    </main>
+  </body>
+</html>

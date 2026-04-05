@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html class="no-js">
+  <head>
+    <%- include('partials/head') %>
+  </head>
+
+  <body id="body">
+    <!-- Preloader -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="preloader-close">x</div>
+      <div class="animation-preloader">
+        <div class="txt-loading">
+          <span> Changunarayan </span> <span> Foundation </span>
+        </div>
+      </div>
+    </div>
+
+    <%- include('partials/header') %>
+
+    <!-- Content -->
+    <main role="main">
+      <div id="newsDetailContainer"><!-- Start Breadcrumb Section --></div>
+
+      <%- include('partials/footer') %> <%- include('partials/scripts') %>
+    </main>
+  </body>
+</html>
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const newsId = urlParams.get("id");
+
+  const currentLanguage = localStorage.getItem("preferredLanguage") || "en";
+
+  function decodeHtml(html) {
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value;
+  }
+
+  function cleanHtml(html) {
+    if (!html) return "";
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value.replace(/\s*data-(?:start|end)="[^"]*"/gi, "");
+  }
+
+  function getLocalizedText(key) {
+    const translations = {
+      en: {
+        home: "Home",
+        news: "News",
+        backToNews: "Back to News",
+      },
+      np: {
+        home: "गृहपृष्ठ",
+        news: "समाचार",
+        backToNews: "समाचारमा फर्कनुहोस्",
+      },
+      nl: {
+        home: "Startpagina",
+        news: "Nieuws",
+        backToNews: "Terug naar Nieuws",
+      },
+    };
+    return translations[currentLanguage]?.[key] || translations["en"][key];
+  }
+
+  async function displayNewsDetails(news) {
+    if (!news) return;
+
+    let content = "";
+    let title = "";
+
+    switch (currentLanguage) {
+      case "np":
+        content = news.Contents || "<p>कुनै विवरण छैन</p>";
+        title = news.Duration || "No Title";
+        break;
+      case "nl":
+        content = news.Contents2 || "<p>Geen inhoud</p>";
+        title = news.Uri || "No Title";
+        break;
+      default:
+        content = news.LongTitle || "<p>No content</p>";
+        title = news.ShortTitle || "No Title";
+    }
+
+    const decodedContent = cleanHtml(content);
+
+    let imageUrl = "/assets/images/default-news.png";
+
+    try {
+      const imageResponse = await fetch(`/admin/pagecontentimage/${news.ID}`);
+      const imageData = await imageResponse.json();
+
+      console.log("Image API response:", imageData);
+
+      if (imageData && imageData.length > 0) {
+        const imgPath = imageData[0].ImageUrl;
+
+        imageUrl = imgPath.startsWith("/social")
+          ? imgPath
+          : "/social" + imgPath;
+      }
+    } catch (err) {
+      console.error("Error loading image:", err);
+    }
+
+    const container = document.getElementById("newsDetailContainer");
+
+    container.innerHTML = `
+    <section class="breadcrumb-section">
+      <div class="bg bg-image" style="background-image: url(/social/AsterImages/brokers/changunarayan/breadcrumb.jpg)"></div>
+      <div class="container">
+        <div class="title-outer">
+          <div class="page-title">
+            <h5 class="title">${title}</h5>
+            <ul class="page-breadcrumb">
+              <li><a href="/">${getLocalizedText("home")}</a></li>           
+              <li><a href="news">${getLocalizedText("news")}</a></li>           
+            </ul>
+          </div>
+        </div> 
+      </div>
+    </section>
+
+    <section class="news-details space bg-white">
+      <div class="container">
+        <div class="details__content">
+          <div class="details-image br-10 overflow-hidden mb-30">
+          <img src="${imageUrl}" alt="${title}" class="img-fluid"/>
+        </div>
+
+        <h3 class="title">${title}</h3>
+        <p class="mb-15">${decodedContent}</p>
+</div>
+        <a href="news" class="theme-btn  bg-dark ml-32">
+          <i class="fa-regular fa-arrow-left-long"></i>
+          <span class="link-effect">
+
+          <span class="effect-1"> ${getLocalizedText("backToNews")}</span>
+          <span class="effect-1"> ${getLocalizedText("backToNews")}</span>
+
+</span>
+
+    </a>      
+    </div>
+    </section>
+  `;
+  }
+
+  async function loadNewsDetails() {
+    if (!newsId) {
+      document.getElementById("newsDetailContainer").innerHTML =
+        "<p>Invalid news ID</p>";
+      return;
+    }
+
+    try {
+      const response = await fetch(`/admin/pagecontents/${newsId}`);
+      const data = await response.json();
+
+      if (!data || data.length === 0) {
+        document.getElementById("newsDetailContainer").innerHTML =
+          "<p>No news found</p>";
+        return;
+      }
+
+      displayNewsDetails(data[0]);
+    } catch (err) {
+      console.error(err);
+      document.getElementById("newsDetailContainer").innerHTML =
+        "<p>Error loading news</p>";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", loadNewsDetails);
+</script>

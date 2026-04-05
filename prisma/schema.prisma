@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model EFMigrationsHistory {
+  MigrationId    String @id(map: "PK___EFMigrationsHistory") @db.NVarChar(150)
+  ProductVersion String @db.NVarChar(32)
+
+  @@map("__EFMigrationsHistory")
+}
+
+model AspNetRoleClaims {
+  Id          Int         @id(map: "PK_AspNetRoleClaims") @default(autoincrement())
+  RoleId      String      @db.NVarChar(450)
+  ClaimType   String?     @db.NVarChar(Max)
+  ClaimValue  String?     @db.NVarChar(Max)
+  AspNetRoles AspNetRoles @relation(fields: [RoleId], references: [Id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AspNetRoleClaims_AspNetRoles_RoleId")
+}
+
+model AspNetRoles {
+  Id               String             @id(map: "PK_AspNetRoles") @db.NVarChar(450)
+  OrgId            String?            @db.NVarChar(500)
+  Name             String?            @db.NVarChar(256)
+  NormalizedName   String?            @db.NVarChar(256)
+  ConcurrencyStamp String?            @db.NVarChar(Max)
+  AspNetRoleClaims AspNetRoleClaims[]
+  AspNetUserRoles  AspNetUserRoles[]
+}
+
+model AspNetUserClaims {
+  Id          Int         @id(map: "PK_AspNetUserClaims") @default(autoincrement())
+  UserId      String      @db.NVarChar(450)
+  ClaimType   String?     @db.NVarChar(Max)
+  ClaimValue  String?     @db.NVarChar(Max)
+  AspNetUsers AspNetUsers @relation(fields: [UserId], references: [Id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AspNetUserClaims_AspNetUsers_UserId")
+}
+
+model AspNetUserLogins {
+  LoginProvider       String      @db.NVarChar(450)
+  ProviderKey         String      @db.NVarChar(450)
+  ProviderDisplayName String?     @db.NVarChar(Max)
+  UserId              String      @db.NVarChar(450)
+  AspNetUsers         AspNetUsers @relation(fields: [UserId], references: [Id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AspNetUserLogins_AspNetUsers_UserId")
+
+  @@id([LoginProvider, ProviderKey], map: "PK_AspNetUserLogins")
+}
+
+model AspNetUserRoles {
+  UserId      String      @db.NVarChar(450)
+  RoleId      String      @db.NVarChar(450)
+  AspNetRoles AspNetRoles @relation(fields: [RoleId], references: [Id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AspNetUserRoles_AspNetRoles_RoleId")
+  AspNetUsers AspNetUsers @relation(fields: [UserId], references: [Id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AspNetUserRoles_AspNetUsers_UserId")
+
+  @@id([UserId, RoleId], map: "PK_AspNetUserRoles")
+}
+
+model AspNetUsers {
+  Id                     String             @id(map: "PK_AspNetUsers") @db.NVarChar(450)
+  FirstName              String             @db.NVarChar(500)
+  LastName               String             @db.NVarChar(500)
+  Locale                 String             @db.NVarChar(500)
+  OrgId                  String             @db.NVarChar(500)
+  RefreshToken           String?            @db.NVarChar(Max)
+  RefreshTokenExpiryTime DateTime
+  UsernameChangeLimit    Int
+  ProfilePicture         Bytes?
+  UserTypeId             Int
+  CountryId              Int?
+  CreatedDate            DateTime
+  UserName               String?            @db.NVarChar(256)
+  NormalizedUserName     String?            @db.NVarChar(256)
+  Email                  String?            @db.NVarChar(256)
+  NormalizedEmail        String?            @db.NVarChar(256)
+  EmailConfirmed         Boolean
+  PasswordHash           String?            @db.NVarChar(Max)
+  SecurityStamp          String?            @db.NVarChar(Max)
+  ConcurrencyStamp       String?            @db.NVarChar(Max)
+  PhoneNumber            String?            @db.NVarChar(Max)
+  PhoneNumberConfirmed   Boolean
+  TwoFactorEnabled       Boolean
+  LockoutEnd             DateTime?          @db.DateTimeOffset
+  LockoutEnabled         Boolean
+  AccessFailedCount      Int
+  EntityId               String?            @db.NVarChar(450)
+  AspNetUserClaims       AspNetUserClaims[]
+  AspNetUserLogins       AspNetUserLogins[]
+  AspNetUserRoles        AspNetUserRoles[]
+  AspNetUserTokens       AspNetUserTokens[]
+}
+
+model AspNetUserTokens {
+  UserId        String      @db.NVarChar(450)
+  LoginProvider String      @db.NVarChar(450)
+  Name          String      @db.NVarChar(450)
+  Value         String?     @db.NVarChar(Max)
+  AspNetUsers   AspNetUsers @relation(fields: [UserId], references: [Id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AspNetUserTokens_AspNetUsers_UserId")
+
+  @@id([UserId, LoginProvider, Name], map: "PK_AspNetUserTokens")
+}
+
+model PageCMSImage {
+  ID                      BigInt       @id(map: "PK_PageCMSImage") @default(autoincrement())
+  PageCmsID               BigInt
+  PageSectionID           BigInt?
+  ImageSectionDisplayName String?      @db.VarChar(500)
+  MimeType                String?      @db.VarChar(500)
+  ImageUrl                String?      @db.VarChar(500)
+  SeoFileName             String?      @db.VarChar(500)
+  AltAttribute            String?      @db.VarChar(500)
+  TitleAttribute          String?      @db.VarChar(500)
+  VirtualPath             String?      @db.VarChar(2000)
+  DisplayOrder            Int?
+  BranchID                BigInt
+  OwnerID                 BigInt
+  IPAddress               String?      @db.NVarChar(500)
+  RowGuid                 String       @default(dbgenerated("newid()"), map: "DF__PageCMSIm__RowGu__5F492382") @db.UniqueIdentifier
+  RecordStatus            Int          @default(1, map: "DF__PageCMSIm__Recor__603D47BB")
+  CreatedBy               String?      @db.VarChar(255)
+  CreatedDate             DateTime     @default(now(), map: "DF_PageCMSImage_CreatedDate") @db.DateTime
+  UpdatedBy               String?      @db.VarChar(255)
+  UpdatedDate             DateTime?    @db.DateTime
+  PageContent             PageContent  @relation(fields: [PageCmsID], references: [ID], onUpdate: NoAction, map: "FK_PageCMSImage_PageCMS")
+  PageSection             PageSection? @relation(fields: [PageSectionID], references: [PageSectionID], onDelete: NoAction, onUpdate: NoAction, map: "FK_PageCMSImage_PageSection")
+}
+
+model PageContent {
+  ID              BigInt         @id(map: "PK_PageCMS") @default(autoincrement())
+  PageID          BigInt?
+  PageSectionID   BigInt?
+  ShortTitle      String?        @db.NVarChar(500)
+  MediumTitle     String?        @db.NVarChar(500)
+  LongTitle       String?        @db.NVarChar(Max)
+  Contents        String?        @db.NVarChar(Max)
+  Contents2       String?        @db.NVarChar(Max)
+  Uri             String?        @db.NVarChar(500)
+  Uri2            String?        @db.NVarChar(500)
+  ContentReadTime String?        @db.NVarChar(500)
+  Duration        String?        @db.NVarChar(500)
+  StartDate       DateTime?      @db.DateTime
+  EndDate         DateTime?      @db.DateTime
+  DisplayOrder    Int?
+  ShowInCategory  Boolean?
+  OwnerID         BigInt
+  BranchID        BigInt         @default(0, map: "DF_PageCMS_BranchID")
+  IPAddress       String?        @db.NVarChar(500)
+  RowGuid         String         @default(dbgenerated("newid()"), map: "DF__PageCMS__RowGuid__5D60DB10") @db.UniqueIdentifier
+  RecordStatus    Int            @default(1, map: "DF__PageCMS__RecordS__5E54FF49")
+  CreatedBy       String?        @db.VarChar(255)
+  CreatedDate     DateTime       @default(now(), map: "DF_PageCMS_CreatedDate") @db.DateTime
+  UpdatedBy       String?        @db.VarChar(255)
+  UpdatedDate     DateTime?      @db.DateTime
+  ApprovedBy      String?        @db.VarChar(255)
+  ApprovedDate    DateTime?      @db.DateTime
+  PublishedDate   DateTime?      @db.DateTime
+  IsPublished     Boolean?       @default(false, map: "DF_PageContent_IsPublished")
+  IsEnableCMT     Boolean?
+  CategoryId      String?        @db.VarChar(100)
+  Tags            String?        @db.VarChar(Max)
+  PageCMSImage    PageCMSImage[]
+  PageMaster      PageMaster?    @relation(fields: [PageID], references: [PageID], onDelete: NoAction, onUpdate: NoAction, map: "FK_PageCMS_Pages")
+  PageSection     PageSection?   @relation(fields: [PageSectionID], references: [PageSectionID], onDelete: NoAction, onUpdate: NoAction, map: "FK_PageCMS_PageSection")
+}
+
+model PageMaster {
+  PageID          BigInt        @id(map: "PK_Pages") @default(autoincrement())
+  PageType        Int?
+  PageCode        String        @db.NVarChar(500)
+  PageName        String        @db.NVarChar(500)
+  PageURI         String?       @db.NVarChar(500)
+  PageIcon        String?       @db.NVarChar(500)
+  DomainName      String?       @db.NVarChar(500)
+  PageDescription String?       @db.NVarChar(4000)
+  ParentPageID    BigInt?
+  BranchID        BigInt        @default(0, map: "DF_Pages_BranchID")
+  OwnerID         BigInt
+  DisplayOrder    Int           @default(1, map: "DF_PageMaster_DisplayOrder")
+  RecordStatus    Int           @default(1, map: "DF_PageMaster_RecordStatus")
+  PageContent     PageContent[]
+  PageSection     PageSection[]
+}
+
+model PageSection {
+  PageSectionID      BigInt         @id(map: "PK_PageSection") @default(autoincrement())
+  SectionCode        String         @db.VarChar(500)
+  SectionName        String         @db.NVarChar(500)
+  SectionDescription String?        @db.NVarChar(4000)
+  DisplayOrder       Int?           @default(1, map: "DF_PageSection_DisplayOrder")
+  RecordStatus       Int?           @default(1, map: "DF_PageSection_RecordStatus")
+  PageID             BigInt?
+  ParentID           BigInt?
+  BranchID           BigInt         @default(0, map: "DF_PageSection_BranchID")
+  OwnerID            BigInt
+  PageSectionType    String         @db.VarChar(50)
+  PageCMSImage       PageCMSImage[]
+  PageContent        PageContent[]
+  PageMaster         PageMaster?    @relation(fields: [PageID], references: [PageID], onDelete: NoAction, onUpdate: NoAction, map: "FK_PageSection_PageMaster")
+}

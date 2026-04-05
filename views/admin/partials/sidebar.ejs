@@ -1,0 +1,73 @@
+<!-- Sidebar Navigation Area Area Area Area -->
+<aside class="sidebar" id="sidebar">
+    <!-- Brand Section Area Area -->
+    <a href="#" class="brand">
+        <img src="/dashboard-assets/assets/aster-loader.png" alt="Aster Loader Logo" class="brand-logo-img">
+        <div class="brand-text-container">
+            <h1 class="brand-name">
+                <span class="in">Aster</span><span class="app">CMS</span>
+            </h1>
+            <span class="brand-sub">Content Management System</span>
+        </div>
+    </a>
+
+    <!-- Main Section Area Area Area Area -->
+    <div class="nav-section-title">Main</div>
+    <nav class="nav flex-column">
+        <a href="/admin/dashboard" class="nav-item <%= locals.activePage === 'dashboard' ? 'active' : '' %>">
+            <i data-lucide="layout-grid"></i>
+            <span class="nav-item-text">Menu</span>
+        </a>
+        <a href="/admin/news" class="nav-item <%= locals.activePage === 'news' ? 'active' : '' %>">
+            <i data-lucide="package"></i>
+            <span class="nav-item-text">News</span>
+        </a>
+        <a href="/admin/projects" class="nav-item <%= locals.activePage === 'projects' ? 'active' : '' %>">
+            <i data-lucide="plus-square"></i>
+            <span class="nav-item-text">Projects</span>
+        </a>
+
+        <!-- Logout Item -->
+        <a href="javascript:void(0)" class="nav-item text-white mt-3" data-bs-toggle="modal"
+            data-bs-target="#logoutModal">
+            <i data-lucide="log-out"></i>
+            <span class="nav-item-text">Logout</span>
+        </a>
+    </nav>
+
+    <!-- Faded Tilted Background Logo -->
+    <img src="/dashboard-assets/assets/aster-loader.png" alt="" aria-hidden="true"
+        style="position: absolute; bottom: -60px; right: -100px; width: 300px; opacity: 0.16; transform: rotate(-25deg); pointer-events: none; z-index: 0; filter: grayscale(100%);">
+</aside>
+
+<!-- Floating Sidebar Toggle Button Area AREA AREA AREA AREA -->
+<button class="sidebar-toggle-floating" id="toggle-sidebar">
+    <i data-lucide="chevron-left" id="toggle-icon"></i>
+</button>
+
+<!-- Logout Confirmation Modal -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3 text-warning">
+                    <i data-lucide="log-out" style="width: 48px; height: 48px;"></i>
+                </div>
+                <h6 class="fw-bold mb-2">Ready to Leave?</h6>
+                <p class="text-muted small mb-4">Click "Logout" below if you are ready to end your current session.</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-light btn-sm px-4 rounded-3 fw-medium"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <a href="/admin/logout" class="btn btn-danger btn-sm px-4 rounded-3 fw-bold shadow-sm">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize icons if not already done
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
